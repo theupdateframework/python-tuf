@@ -153,8 +153,8 @@ class Signed(metaclass=abc.ABCMeta):
 
         if version is None:
             version = 1
-        elif version <= 0:
-            raise ValueError(f"version must be > 0, got {version}")
+        elif isinstance(version, bool) or version <= 0:
+            raise ValueError(f"version must be an integer > 0, got {version}")
         self.version = version
 
         if unrecognized_fields is None:
@@ -285,8 +285,8 @@ class Role:
     ):
         if len(set(keyids)) != len(keyids):
             raise ValueError(f"Nonunique keyids: {keyids}")
-        if threshold < 1:
-            raise ValueError("threshold should be at least 1!")
+        if isinstance(threshold, bool) or threshold < 1:
+            raise ValueError("threshold should be an integer >= 1!")
         self.keyids = keyids
         self.threshold = threshold
         if unrecognized_fields is None:
@@ -759,8 +759,8 @@ class BaseFile:
 
     @staticmethod
     def _validate_length(length: int) -> None:
-        if length < 0:
-            raise ValueError(f"Length must be >= 0, got {length}")
+        if isinstance(length, bool) or length < 0:
+            raise ValueError(f"Length must be an integer >= 0, got {length}")
 
     @staticmethod
     def _get_length_and_hashes(
@@ -815,8 +815,10 @@ class MetaFile(BaseFile):
         hashes: dict[str, str] | None = None,
         unrecognized_fields: dict[str, Any] | None = None,
     ):
-        if version <= 0:
-            raise ValueError(f"Metafile version must be > 0, got {version}")
+        if isinstance(version, bool) or version <= 0:
+            raise ValueError(
+                f"Metafile version must be an integer > 0, got {version}"
+            )
         if length is not None:
             self._validate_length(length)
         if hashes is not None:
@@ -1278,8 +1280,8 @@ class SuccinctRoles(Role):
     ) -> None:
         super().__init__(keyids, threshold, unrecognized_fields)
 
-        if bit_length <= 0 or bit_length > 32:
-            raise ValueError("bit_length must be between 1 and 32")
+        if isinstance(bit_length, bool) or bit_length <= 0 or bit_length > 32:
+            raise ValueError("bit_length must be an integer between 1 and 32")
         if not isinstance(name_prefix, str):
             raise ValueError("name_prefix must be a string")
 

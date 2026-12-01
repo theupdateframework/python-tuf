@@ -1267,6 +1267,7 @@ class TestSimpleEnvelope(unittest.TestCase):
         invalid_payloads = [
             {"_type": "root"},  # required fields are missing
             {**valid, "version": "1"},  # wrong type
+            {**valid, "version": True},  # bool is an int subclass in Python
             {**valid, "version": 0},  # invalid value
             {**valid, "expires": "tomorrow"},  # invalid date
         ]
