@@ -1268,6 +1268,7 @@ class TestSimpleEnvelope(unittest.TestCase):
             {"_type": "root"},  # required fields are missing
             {**valid, "version": "1"},  # wrong type
             {**valid, "version": True},  # bool is an int subclass in Python
+            {**valid, "version": 1.5},  # float is not an integer
             {**valid, "version": 0},  # invalid value
             {**valid, "expires": "tomorrow"},  # invalid date
         ]

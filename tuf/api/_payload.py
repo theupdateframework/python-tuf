@@ -153,7 +153,7 @@ class Signed(metaclass=abc.ABCMeta):
 
         if version is None:
             version = 1
-        elif isinstance(version, bool) or version <= 0:
+        elif type(version) is not int or version <= 0:
             raise ValueError(f"version must be an integer > 0, got {version}")
         self.version = version
 
@@ -285,7 +285,7 @@ class Role:
     ):
         if len(set(keyids)) != len(keyids):
             raise ValueError(f"Nonunique keyids: {keyids}")
-        if isinstance(threshold, bool) or threshold < 1:
+        if type(threshold) is not int or threshold < 1:
             raise ValueError("threshold should be an integer >= 1!")
         self.keyids = keyids
         self.threshold = threshold
@@ -759,7 +759,7 @@ class BaseFile:
 
     @staticmethod
     def _validate_length(length: int) -> None:
-        if isinstance(length, bool) or length < 0:
+        if type(length) is not int or length < 0:
             raise ValueError(f"Length must be an integer >= 0, got {length}")
 
     @staticmethod
@@ -815,7 +815,7 @@ class MetaFile(BaseFile):
         hashes: dict[str, str] | None = None,
         unrecognized_fields: dict[str, Any] | None = None,
     ):
-        if isinstance(version, bool) or version <= 0:
+        if type(version) is not int or version <= 0:
             raise ValueError(
                 f"Metafile version must be an integer > 0, got {version}"
             )
@@ -1280,7 +1280,7 @@ class SuccinctRoles(Role):
     ) -> None:
         super().__init__(keyids, threshold, unrecognized_fields)
 
-        if isinstance(bit_length, bool) or bit_length <= 0 or bit_length > 32:
+        if type(bit_length) is not int or bit_length <= 0 or bit_length > 32:
             raise ValueError("bit_length must be an integer between 1 and 32")
         if not isinstance(name_prefix, str):
             raise ValueError("name_prefix must be a string")
