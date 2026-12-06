@@ -283,6 +283,12 @@ class Role:
         threshold: int,
         unrecognized_fields: dict[str, Any] | None = None,
     ):
+        # A str is iterable too, so it needs to be rejected explicitly: its
+        # characters would otherwise be used as separate keyids
+        if not isinstance(keyids, list) or any(
+            not isinstance(keyid, str) for keyid in keyids
+        ):
+            raise ValueError("Keyids must be a list of strings")
         if len(set(keyids)) != len(keyids):
             raise ValueError(f"Nonunique keyids: {keyids}")
         if threshold < 1:
