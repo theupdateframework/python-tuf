@@ -178,6 +178,8 @@ class TestSerialization(unittest.TestCase):
         "wrong keyids type": '{"keyids": 1, "threshold": 3}',
         "threshold below 1": '{"keyids": ["keyid"], "threshold": 0}',
         "duplicate keyids": '{"keyids": ["keyid", "keyid"], "threshold": 3}',
+        "keyids is a string": '{"keyids": "keyid", "threshold": 3}',
+        "keyids with non-string item": '{"keyids": ["keyid", 3], "threshold": 3}',
     }
 
     @utils.run_sub_tests_with_dataset(invalid_roles)
