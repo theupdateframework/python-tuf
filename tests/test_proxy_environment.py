@@ -43,6 +43,24 @@ class TestProxyEnvironment(unittest.TestCase):
                 self.assertIsInstance(pool_manager, ProxyManager)
 
     @patch("tuf.ngclient._internal.proxy.getproxies")
+    def test_no_proxy_case_insensitive(self, mock_getproxies: Mock) -> None:
+        mock_getproxies.return_value = {
+            "https": "http://localhost:8888",
+            "no": ".EXAMPLE.COM",
+        }
+        env = ProxyEnvironment()
+        for host in ("example.com", "sub.example.com", "SUB.Example.COM"):
+            with self.subTest(host=host):
+                manager = env.get_pool_manager("https", host)
+                self.assertNotIsInstance(manager, ProxyManager)
+
+        # Domain suffixes must still end at a label boundary.
+        for host in ("notexample.com", "example.com.other"):
+            with self.subTest(host=host):
+                manager = env.get_pool_manager("https", host)
+                self.assertIsInstance(manager, ProxyManager)
+
+    @patch("tuf.ngclient._internal.proxy.getproxies")
     def test_no_variables(self, mock_getproxies: Mock) -> None:
         mock_getproxies.return_value = {}
 
