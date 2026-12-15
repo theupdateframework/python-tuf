@@ -6,7 +6,7 @@
 #
 cffi==2.1.1
     # via cryptography
-cryptography==50.0.2
+cryptography==51.0.1
     # via securesystemslib
 pycparser==3.12
     # via cffi
