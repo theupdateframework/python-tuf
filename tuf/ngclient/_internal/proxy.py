@@ -40,7 +40,9 @@ class ProxyEnvironment:
         else:
             # split by comma, remove leading periods
             self._no_proxy_hosts = [
-                h.lstrip(".") for h in no_proxy.replace(" ", "").split(",") if h
+                h.lstrip(".").lower()
+                for h in no_proxy.replace(" ", "").split(",")
+                if h
             ]
 
     def _get_proxy(self, scheme: str | None, host: str | None) -> str | None:
@@ -50,6 +52,8 @@ class ProxyEnvironment:
             # urllib3 only handles http/https but we can do something reasonable
             # even for schemes that don't require host (like file)
             return None
+
+        host = host.lower()
 
         # does host match any of the "no_proxy" hosts?
         for no_proxy_host in self._no_proxy_hosts:
