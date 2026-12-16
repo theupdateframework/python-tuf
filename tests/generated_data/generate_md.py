@@ -13,7 +13,15 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from securesystemslib.signer import CryptoSigner, Signer, SSlibKey
 
 from tests import utils
-from tuf.api.metadata import Metadata, Root, Snapshot, Targets, Timestamp
+from tuf.api.metadata import (
+    DelegatedRole,
+    Delegations,
+    Metadata,
+    Root,
+    Snapshot,
+    Targets,
+    Timestamp,
+)
 from tuf.api.serialization.json import JSONSerializer
 
 # Hardcode keys and expiry time to achieve reproducibility.
@@ -110,8 +118,32 @@ def generate_all_files(dump: bool = False) -> None:
             verify_generation(md, path)
 
 
+def generate_hash_delegation(dump: bool = False) -> None:
+    """Generate or verify signed targets metadata with hash-prefix routing."""
+    key = signers[0].public_key
+    role = DelegatedRole(
+        "bin-0", [key.keyid], 1, True, path_hash_prefixes=["0"]
+    )
+    md = Metadata(
+        Targets(
+            version=2,
+            expires=EXPIRY,
+            delegations=Delegations({key.keyid: key}, {role.name: role}),
+        )
+    )
+    md.sign(signers[3])
+    path = os.path.join(
+        utils.TESTS_DIR, "generated_data", "targets_with_hash_delegation.json"
+    )
+    if dump:
+        md.to_file(path, SERIALIZER)
+    else:
+        verify_generation(md, path)
+
+
 if __name__ == "__main__":
     utils.configure_test_logging(sys.argv)
     # To generate a new set of metadata files this script is supposed to be run
     # from the "tests" folder.
     generate_all_files(dump=True)
+    generate_hash_delegation(dump=True)

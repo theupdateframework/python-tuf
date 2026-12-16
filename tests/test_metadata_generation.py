@@ -7,7 +7,10 @@ import sys
 import unittest
 
 from tests import utils
-from tests.generated_data.generate_md import generate_all_files
+from tests.generated_data.generate_md import (
+    generate_all_files,
+    generate_hash_delegation,
+)
 
 
 class TestMetadataGeneration(unittest.TestCase):
@@ -17,6 +20,9 @@ class TestMetadataGeneration(unittest.TestCase):
     def test_compare_static_md_to_generated() -> None:
         # md_generator = MetadataGenerator("generated_data/ed25519_metadata")
         generate_all_files(dump=False)
+
+    def test_compare_hash_delegation_to_generated(self) -> None:
+        generate_hash_delegation()
 
 
 # Run unit test.
