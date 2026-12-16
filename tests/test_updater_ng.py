@@ -385,6 +385,42 @@ class TestUpdater(unittest.TestCase):
         with open(linkname, "rb") as f1, open(target, "rb") as f2:
             self.assertEqual(f1.read(), f2.read())
 
+    def test_update_root_symlink_concurrent_create(self) -> None:
+        """Test that root.json replaces an existing link atomically."""
+        linkname = os.path.join(self.updater._dir, "root.json")
+        version = self.updater._trusted_set.root.version
+        target = os.path.join(
+            self.updater._dir, "root_history", f"{version}.root.json"
+        )
+        real_symlink = os.symlink
+
+        def racing_symlink(src: str, dst: str) -> None:
+            # Simulate another Updater recreating root.json right before
+            # this Updater creates its own link
+            if not os.path.lexists(linkname):
+                os.link(target, linkname)
+            real_symlink(src, dst)
+
+        with patch("os.symlink", side_effect=racing_symlink) as mock_symlink:
+            self.updater._update_root_symlink()
+
+        mock_symlink.assert_called_once()
+        self.assertTrue(os.path.isfile(linkname))
+        with open(linkname, "rb") as f1, open(target, "rb") as f2:
+            self.assertEqual(f1.read(), f2.read())
+
+    @patch.object(os, "replace", side_effect=OSError)
+    def test_update_root_symlink_replace_fails(
+        self, mock_replace: MagicMock
+    ) -> None:
+        """Test that the temporary link is removed if replace fails."""
+        with self.assertRaises(OSError):
+            self.updater._update_root_symlink()
+
+        mock_replace.assert_called_once()
+        for filename in os.listdir(self.updater._dir):
+            self.assertFalse(filename.endswith(".tmp"))
+
 
 if __name__ == "__main__":
     utils.configure_test_logging(sys.argv)
