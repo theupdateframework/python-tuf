@@ -59,6 +59,7 @@ import logging
 import os
 import shutil
 import tempfile
+import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 from urllib import parse
@@ -373,16 +374,23 @@ class Updater:
         linkname = os.path.join(self._dir, "root.json")
         version = self._trusted_set.root.version
         current = os.path.join("root_history", f"{version}.root.json")
-        with contextlib.suppress(FileNotFoundError):
-            os.remove(linkname)
+        # Create the link under a temporary name and atomically replace
+        # root.json: removing root.json first races with other Updaters
+        temp_linkname = f"{linkname}.{uuid.uuid4().hex}.tmp"
         try:
-            os.symlink(current, linkname)
+            os.symlink(current, temp_linkname)
         except OSError as e:
             if getattr(e, "winerror", None) == 1314:
                 # Fallback for NTFS "required privilege is not held by client"
-                os.link(os.path.join(self._dir, current), linkname)
+                os.link(os.path.join(self._dir, current), temp_linkname)
             else:
                 raise
+        try:
+            os.replace(temp_linkname, linkname)
+        except OSError:
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(temp_linkname)
+            raise
 
     def _load_root(self) -> None:
         """Load root metadata.
