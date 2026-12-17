@@ -103,8 +103,11 @@ class TestFetcher(unittest.TestCase):
             self.fetcher.fetch(self.url)
         self.assertEqual(cm.exception.status_code, 404)
 
+    @patch("time.sleep")
     @patch.object(urllib3.HTTPConnectionPool, "_make_request")
-    def test_http_error_retry(self, mock_request: Mock) -> None:
+    def test_http_error_retry(
+        self, mock_request: Mock, _mock_sleep: Mock
+    ) -> None:
         for status in (502, 503, 504):
             with self.subTest(status=status):
                 mock_request.reset_mock()
@@ -120,8 +123,11 @@ class TestFetcher(unittest.TestCase):
                 self.assertEqual(data, self.file_contents)
                 self.assertEqual(mock_request.call_count, 2)
 
+    @patch("time.sleep")
     @patch.object(urllib3.HTTPConnectionPool, "_make_request")
-    def test_http_error_retry_exhausted(self, mock_request: Mock) -> None:
+    def test_http_error_retry_exhausted(
+        self, mock_request: Mock, _mock_sleep: Mock
+    ) -> None:
         for status in (502, 503, 504):
             with self.subTest(status=status):
                 mock_request.reset_mock()

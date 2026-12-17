@@ -56,6 +56,7 @@ class Urllib3Fetcher(FetcherInterface):
             headers={"User-Agent": ua},
             retries=urllib3.Retry(
                 total=3,
+                backoff_factor=0.5,
                 status_forcelist=(502, 503, 504),
                 raise_on_status=False,
             ),
