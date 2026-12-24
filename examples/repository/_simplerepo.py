@@ -206,7 +206,7 @@ class SimpleRepository(Repository):
                     raise ValueError(f"targets allowed under {role}/ only")
 
             if md.signed.version != self.targets(role).version + 1:
-                raise ValueError("Invalid version {md.signed.version}")
+                raise ValueError(f"Invalid version {md.signed.version}")
 
         except (RepositoryError, ValueError) as e:
             logger.info("Failed to add new version for %s: %s", role, e)
