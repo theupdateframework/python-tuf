@@ -351,8 +351,9 @@ class TrustedMetadataSet(abc.Mapping):
                 # Prevent rollback of any metadata versions
                 if new_fileinfo.version < fileinfo.version:
                     raise exceptions.BadVersionNumberError(
-                        f"Expected {filename} version "
-                        f"{new_fileinfo.version}, got {fileinfo.version}."
+                        f"New {filename} version must be "
+                        f">= {fileinfo.version}, "
+                        f"got version {new_fileinfo.version}"
                     )
 
         # expiry not checked to allow old snapshot to be used for rollback
