@@ -50,7 +50,18 @@ class Urllib3Fetcher(FetcherInterface):
         if app_user_agent is not None:
             ua = f"{app_user_agent} {ua}"
 
-        self._proxy_env = ProxyEnvironment(headers={"User-Agent": ua})
+        # Retry transient gateway/availability errors even when the server
+        # does not send a Retry-After header; keep raise_on_status=False so
+        # exhausted retries still surface as DownloadHTTPError.
+        retries = urllib3.Retry(
+            total=3,
+            status_forcelist={502, 503, 504},
+            raise_on_status=False,
+        )
+        self._proxy_env = ProxyEnvironment(
+            headers={"User-Agent": ua},
+            retries=retries,
+        )
 
     def _fetch(self, url: str) -> Iterator[bytes]:
         """Fetch the contents of HTTP/HTTPS url from a remote server.
