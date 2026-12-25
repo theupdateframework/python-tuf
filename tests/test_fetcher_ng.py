@@ -3,13 +3,16 @@
 
 """Unit test for Urllib3Fetcher."""
 
+import http.server
 import io
 import logging
 import math
 import os
 import sys
 import tempfile
+import threading
 import unittest
+import urllib.parse
 from typing import ClassVar
 from unittest.mock import Mock, patch
 
@@ -234,6 +237,79 @@ class TestFetcher(unittest.TestCase):
             self.fetcher.download_file(self.url, self.file_length - 4),
         ):
             pass  # we never get here as download_file() raises
+
+    # Transient 502/503/504 responses without Retry-After are retried
+    def test_retry_on_transient_5xx(self) -> None:
+        responses = [502, 504, 200]
+        attempts = 0
+
+        class FlakyHandler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                nonlocal attempts
+                status = responses[min(attempts, len(responses) - 1)]
+                attempts += 1
+                self.send_response(status)
+                self.end_headers()
+                if status == 200:
+                    self.wfile.write(b"recovered")
+
+            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), FlakyHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = urllib.parse.urlunsplit(
+                (
+                    "http",
+                    f"127.0.0.1:{server.server_address[1]}",
+                    "/meta.json",
+                    "",
+                    "",
+                )
+            )
+            data = self.fetcher.download_bytes(url, 100)
+            self.assertEqual(data, b"recovered")
+            self.assertEqual(attempts, 3)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    # Exhausted 503 retries still surface as DownloadHTTPError
+    def test_retry_on_503_exhausted(self) -> None:
+        attempts = 0
+
+        class Always503Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                nonlocal attempts
+                attempts += 1
+                self.send_response(503)
+                self.end_headers()
+
+            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Always503Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = urllib.parse.urlunsplit(
+                (
+                    "http",
+                    f"127.0.0.1:{server.server_address[1]}",
+                    "/meta.json",
+                    "",
+                    "",
+                )
+            )
+            with self.assertRaises(exceptions.DownloadHTTPError) as cm:
+                self.fetcher.download_bytes(url, 100)
+            self.assertEqual(cm.exception.status_code, 503)
+            self.assertEqual(attempts, 4)
+        finally:
+            server.shutdown()
+            server.server_close()
 
 
 # Run unit test.
