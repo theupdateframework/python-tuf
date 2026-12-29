@@ -67,7 +67,7 @@ def _hash_bytes(data: bytes, algo: str) -> str:
 def _hash_file(f: IO[bytes], algo: str) -> str:
     """Returns hexdigest for file using algo."""
     f.seek(0)
-    digest = hashlib.file_digest(f, lambda: _get_digest(algo))  # type: ignore[arg-type]
+    digest = hashlib.file_digest(f, lambda: _get_digest(algo))  # type: ignore[call-overload]
     return digest.hexdigest()
 
 
