@@ -19,7 +19,7 @@ workflows:
     '.github/workflows/ci.yml': []
     '.github/workflows/codeql-analysis.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.5'
+        - 'github/codeql-action@v4.39.7'
     '.github/workflows/conformance.yml':
         - 'actions/checkout@v7.0.1'
         - 'theupdateframework/tuf-conformance@v2.5.0'
@@ -30,7 +30,7 @@ workflows:
         - 'actions/github-script@v9.0.0'
     '.github/workflows/scorecards.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.5'
+        - 'github/codeql-action@v4.39.7'
         - 'ossf/scorecard-action@v2.6.0'
     '.github/workflows/specification-version-check.yml':
         - 'actions/checkout@v7.0.1'
@@ -81,9 +81,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'github/codeql-action@v4.39.5':
-        ref: 'v4.39.5'
-        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@v4.39.7':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
     'ossf/scorecard-action@v2.6.0':
