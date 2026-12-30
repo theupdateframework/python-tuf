@@ -1437,15 +1437,30 @@ class Delegations:
             raise ValueError("One of roles and succinct_roles must be set")
 
         if roles is not None:
-            for role in roles:
+            seen_roles: set[str] = set()
+            for role_name, role in roles.items():
                 # Compare case-insensitively: the client stores delegated
                 # metadata as "<quoted rolename>.json", and quoting leaves
                 # ASCII letters alone, so "Root" and "root" are the same file
-                # on a case-insensitive filesystem.
-                if not role or role.lower() in TOP_LEVEL_ROLE_NAMES:
+                # on a case-insensitive filesystem. The same applies to two
+                # delegated roles whose names differ only in case.
+                if (
+                    not role_name
+                    or role_name.lower() in TOP_LEVEL_ROLE_NAMES
+                    or role_name.lower() in seen_roles
+                ):
                     raise ValueError(
-                        "Delegated roles cannot be empty or use top-level "
-                        "role names"
+                        "Delegated roles cannot be empty, use top-level "
+                        "role names, or differ only in case"
+                    )
+                seen_roles.add(role_name.lower())
+
+                # Lookups use the dict key, while target searches yield
+                # DelegatedRole.name: the two must agree
+                if role.name != role_name:
+                    raise ValueError(
+                        f"Delegated role name {role.name} does not match "
+                        f"roles key {role_name}"
                     )
 
         self.roles = roles

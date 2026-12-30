@@ -1194,6 +1194,22 @@ class TestMetadata(unittest.TestCase):
                 targets.get_delegated_role(f"prefix-{i:0x}"), role2
             )
 
+    def test_delegations_role_names(self) -> None:
+        # Role names that differ only in case map to the same metadata
+        # file on case-insensitive filesystems
+        roles = {
+            "Foo": DelegatedRole("Foo", [], 1, False, ["*"]),
+            "foo": DelegatedRole("foo", [], 1, False, ["*"]),
+        }
+        with self.assertRaises(ValueError):
+            Delegations({}, roles)
+
+        # The roles dict key must match the DelegatedRole name: lookups
+        # use the key, while target searches yield the role name
+        roles = {"a": DelegatedRole("b", [], 1, False, ["*"])}
+        with self.assertRaises(ValueError):
+            Delegations({}, roles)
+
 
 class TestSimpleEnvelope(unittest.TestCase):
     """Tests for public API in 'tuf/api/dsse.py'."""
