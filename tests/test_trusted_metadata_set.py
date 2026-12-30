@@ -419,7 +419,9 @@ class TestTrustedMetadataSet(unittest.TestCase):
         snapshot = self.modify_metadata(Snapshot.type, version_meta_modifier)
         self.trusted_set.update_snapshot(snapshot)
 
-        with self.assertRaises(exceptions.BadVersionNumberError):
+        with self.assertRaisesRegex(
+            exceptions.BadVersionNumberError, "must be >= 2, got version 1"
+        ):
             self.trusted_set.update_snapshot(self.metadata[Snapshot.type])
 
     def test_update_snapshot_expired_new_snapshot(self) -> None:
