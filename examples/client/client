@@ -95,7 +95,7 @@ def download(base_url: str, target: str) -> bool:
 
         if info is None:
             print(f"Target {target} not found")
-            return True
+            return False
 
         path = updater.find_cached_target(info)
         if path:
