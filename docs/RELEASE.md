@@ -32,21 +32,21 @@
 
   *A tag push triggers the [CD
   workflow](https://github.com/theupdateframework/python-tuf/blob/develop/.github/workflows/cd.yml),
-  which runs the tests, builds source dist and wheel, creates a preliminary GitHub
-  release under `vA.B.C-rc`, and pauses for review.*
+  which runs the tests, builds the source distribution and wheel, creates a
+  draft GitHub release named `vA.B.C-rc`, and pauses for review.*
 
-7. Run `verify_release --skip-pypi` locally to make sure a build on your machine matches
-  the preliminary release artifacts published on GitHub.
+7. Review the draft release on GitHub. `verify_release` cannot yet download
+   artifacts from draft releases, even with `--skip-pypi`.
 
 &#10132; [Review *deployment*](https://docs.github.com/en/actions/managing-workflow-runs/reviewing-deployments)
 on GitHub
 
-  *An approval resumes the CD workflow to publish the release on PyPI, and to finalize the
-  GitHub release (removes `-rc` suffix and updates release notes).*
+  *After approval, the CD workflow publishes the release on PyPI, removes the
+  `-rc` suffix from the GitHub release name, and publishes the draft.*
 
-8. Run `verify_release` to make sure the PyPI release artifacts match the local build as
-   well. When called as `verify_release --sign [<key id>]` the script additionally
-   creates gpg release signatures. When signed by maintainers with a corresponding GPG
+8. After publication, run `verify_release` to check that the artifacts on GitHub
+   and PyPI match your local build. To also create GPG release signatures, run
+   `verify_release --sign [<key id>]`. When signed by maintainers with a corresponding GPG
    fingerprint in the MAINTAINERS.md file, these signature files should be made available on
    the GitHub release page under Assets.
 9. Announce the release on [#tuf on CNCF Slack](https://cloud-native.slack.com/archives/C8NMD3QJ3)
